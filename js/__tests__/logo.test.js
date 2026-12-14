@@ -4719,6 +4719,66 @@ describe("Logo parseArg", () => {
     });
 
     describe("error and edge cases", () => {
+        test("evaluates detached dectofrac blocks normally in status matrix mode", () => {
+            logo.inStatusMatrix = true;
+            logo.blockList = [
+                {
+                    name: "dectofrac",
+                    value: null,
+                    connections: [null, 1],
+                    protoblock: { parameter: false, dockTypes: ["numberout"] },
+                    isValueBlock: () => false
+                },
+                {
+                    name: "number",
+                    value: 0.5,
+                    protoblock: { parameter: false },
+                    isValueBlock: () => true
+                }
+            ];
+
+            const result = logo.parseArg(logo, 0, 0, null, null);
+
+            expect(result).toBe("0.5");
+            expect(logo.statusFields).toEqual([]);
+        });
+
+        test("returns painter color for detached hue blocks in status matrix mode", () => {
+            logo.inStatusMatrix = true;
+            logo.blockList = [
+                {
+                    name: "hue",
+                    value: null,
+                    connections: [null],
+                    protoblock: { parameter: false, dockTypes: ["numberout"] },
+                    isValueBlock: () => false
+                }
+            ];
+
+            const result = logo.parseArg(logo, 0, 0, null, null);
+
+            expect(result).toBe(75);
+            expect(logo.statusFields).toEqual([]);
+        });
+
+        test("evaluates hue blocks normally when the parent block no longer exists", () => {
+            logo.inStatusMatrix = true;
+            logo.blockList = [
+                {
+                    name: "hue",
+                    value: null,
+                    connections: [99],
+                    protoblock: { parameter: false, dockTypes: ["numberout"] },
+                    isValueBlock: () => false
+                }
+            ];
+
+            const result = logo.parseArg(logo, 0, 0, null, null);
+
+            expect(result).toBe(75);
+            expect(logo.statusFields).toEqual([]);
+        });
+
         test("dectofrac with null child block shows NOINPUTERRORMSG and sets value to 0", () => {
             logo.blockList = [
                 { name: "print", connections: [null, 1] },
